@@ -2,8 +2,8 @@ class GroupNotificationJob < ApplicationJob
   queue_as :default
 
   def perform
-    # 通知日時を過ぎたグループだけ取得
-    Group.includes(:users).where(next_notify_at: ..Time.current).find_each do |group|
+    # 通知日時を過ぎたグループだけ取得（検索条件はscope）
+    Group.includes(:users).notify_time_passed.find_each do |group|
       # 今回の通知日時（＝新しい期間の開始日時）を、上書きする前に取っておく
       notified_at = group.next_notify_at
 

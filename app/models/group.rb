@@ -13,6 +13,9 @@ class Group < ApplicationRecord
 
   enum :interval_unit, { week: 0, month: 1 }
 
+  # 次回通知日時が過ぎたグループを検索する時のscope（通知ジョブで使用）
+  scope :notify_time_passed, -> { where(next_notify_at: ..Time.current) }
+
   # DBには保存しない「仮想属性」。フォームから届く通知頻度を受け取るためのもの
   attribute :frequency, :string
 

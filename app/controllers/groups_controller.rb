@@ -1,4 +1,7 @@
 class GroupsController < AuthenticatedController
+  # グループ用concern
+  include GroupAccessible
+
   # ログインユーザーのみのアクセス許可は、authenticated_controllerで済み
   before_action :set_group, only: [ :show, :edit, :update ]
   # グループ設定へのアクセス制限（ホストのみ）
@@ -64,18 +67,12 @@ class GroupsController < AuthenticatedController
     params.require(:group).permit(:name, :frequency)
   end
 
-  def set_group
-    @group = current_user.groups.find_by(id: params[:id])
-    redirect_to mypage_path, alert: "このグループにはアクセスできません" unless @group
-  end
-
   def set_group_members
     @group_members = @group.group_members.includes(:user)
   end
 
-  def require_host
-    return if @group.host?(current_user)
-
-    redirect_to group_path(@group), alert: "グループ設定はホストのみ操作できます"
+  def group_id_param
+    # このコントローラーのURLは /groups/:id なので、:id がグループのidになるようconcernをオーバーライド
+    params[:id]
   end
 end

@@ -1,4 +1,7 @@
 class PostsController < AuthenticatedController
+  # グループ用concern
+  include GroupAccessible
+
   before_action :set_group
   before_action :set_post, only: %i[edit update destroy]
   before_action :set_current_period
@@ -41,12 +44,6 @@ class PostsController < AuthenticatedController
   end
 
   private
-
-  def set_group
-    # current_user.groups から探すので、メンバーでないグループは見つからずマイページへ返される
-    @group = current_user.groups.find_by(id: params[:group_id])
-    redirect_to mypage_path, alert: "このグループにはアクセスできません" unless @group
-  end
 
   def set_post
     # ログインユーザーの投稿を取得

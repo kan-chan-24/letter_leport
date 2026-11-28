@@ -1,4 +1,7 @@
 class GroupMembersController < AuthenticatedController
+  # グループ用concern
+  include GroupAccessible
+
   before_action :set_group, only: [ :destroy ]
   before_action :require_host, only: [ :destroy ]
   def create
@@ -29,18 +32,5 @@ class GroupMembersController < AuthenticatedController
     redirect_to edit_group_path(@group),
                 notice: "#{member.user.name}さんをグループから外しました",
                 status: :see_other
-  end
-
-  private
-
-  def set_group
-    @group = Group.find(params[:group_id])
-  end
-
-  # 操作している人がこのグループのホストか
-  def require_host
-    return if @group.group_members.find_by(user: current_user)&.host?
-
-    redirect_to group_path(@group), alert: "この操作はホストのみ行えます", status: :see_other
   end
 end

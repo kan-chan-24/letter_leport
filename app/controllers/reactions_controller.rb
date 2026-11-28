@@ -1,4 +1,7 @@
 class ReactionsController < AuthenticatedController
+  # グループ用concern
+  include GroupAccessible
+
   before_action :set_group
   before_action :set_post
 
@@ -13,12 +16,6 @@ class ReactionsController < AuthenticatedController
   end
 
   private
-
-  def set_group
-    # PostsControllerと同じ。メンバーでないグループは見つからない＝👍できない
-    @group = current_user.groups.find_by(id: params[:group_id])
-    redirect_to mypage_path, alert: "このグループにはアクセスできません" unless @group
-  end
 
   def set_post
     # 「このグループの投稿」の中から探す（他グループの投稿IDを指定されても見つからない）

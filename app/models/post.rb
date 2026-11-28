@@ -5,6 +5,9 @@ class Post < ApplicationRecord
 
   has_many :reactions, dependent: :destroy
 
+  # 投稿を並べ替える条件
+  scope :display_order, -> { order(created_at: :asc) }
+
   # 3つの調子の入力を必須。入力範囲を1~5の間にする
   validates :physical_condition, :daily_condition, :fun_condition,
             presence: true,

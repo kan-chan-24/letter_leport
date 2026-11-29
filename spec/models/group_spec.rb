@@ -62,4 +62,30 @@ RSpec.describe Group, type: :model do
         .not_to change { group.current_period.ended_at }
     end
   end
+
+  describe "start_next_period!" do
+    # 準備：週1のグループを作り、通知日時を分かりやすい固定の日時にしておく
+    let(:group) { create(:group, frequency: "one_week") }
+    let(:notified_at) { Time.zone.local(2026, 12, 7, 9, 0) } # 月曜9時
+
+    before { group.update_column(:next_notify_at, notified_at) }
+
+    it "next_notify_at が次の通知日時に更新される" do
+      group.start_next_period!
+
+      expect(group.next_notify_at).to eq notified_at + 1.week
+    end
+
+    it "新しい期間が1件増える" do
+      expect { group.start_next_period! }.to change(group.timeline_periods, :count).by(1)
+    end
+
+    it "新しい期間は、元の通知日時に始まり、新しい通知日時に終わる" do
+      group.start_next_period!
+      new_period = group.timeline_periods.order(:id).last
+
+      expect(new_period.started_at).to eq notified_at
+      expect(new_period.ended_at).to eq notified_at + 1.week
+    end
+  end
 end

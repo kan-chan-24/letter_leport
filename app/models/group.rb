@@ -79,6 +79,25 @@ class Group < ApplicationRecord
     timeline_periods.order(started_at: :desc, id: :desc).first
   end
 
+  # 期間を次に進める（次回通知日時の更新と、新しい期間の作成をセットで行う）
+  def start_next_period!
+    # 今回の通知日時（＝新しい期間の開始日時）を、上書きする前に取っておく
+    notified_at = next_notify_at
+
+    # 次回の通知日時を計算する
+    new_notify_at = NotifyAtCalculator.following_notify_at(
+      previous_notify_at: next_notify_at,
+      interval_unit: interval_unit,
+      interval_count: interval_count
+    )
+
+    # 片方だけ成功したら困るので、まとめて保存する
+    transaction do
+      update!(next_notify_at: new_notify_at)
+      timeline_periods.create!(started_at: notified_at, ended_at: new_notify_at)
+    end
+  end
+
   private
 
   def max_interval_count

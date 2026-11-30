@@ -19,6 +19,7 @@ class GroupsController < AuthenticatedController
     # 作成者を host として仕込む（save 時にまとめて保存される）
     @group.group_members.build(user_id: current_user.id, role: :host)
 
+    # save すると、Group の after_create で最初の期間（TimelinePeriod）も作成される
     if @group.save
       redirect_to group_path(@group), notice: "グループを作成しました"
     else

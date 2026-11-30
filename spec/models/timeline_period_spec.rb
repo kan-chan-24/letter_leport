@@ -80,4 +80,69 @@ RSpec.describe TimelinePeriod, type: :model do
       end
     end
   end
+
+  describe "#postable_by?" do
+    let(:group) { create(:group) }
+    let(:period) { group.current_period } # グループ作成時に自動で作られる最初の期間
+    let(:user) { create(:user) }
+
+    it "期間が有効で、まだ投稿していなければ true" do
+      expect(period.postable_by?(user)).to be true
+    end
+
+    it "すでに投稿していれば false" do
+      create(:post, user: user, group: group, timeline_period: period)
+
+      expect(period.postable_by?(user)).to be false
+    end
+
+    it "期間が終わっていれば false" do
+      period.update_column(:ended_at, 1.day.ago)
+
+      expect(period.postable_by?(user)).to be false
+    end
+  end
+
+  describe "集計用のメソッド" do
+    let(:group) { create(:group) }
+    let(:period) { group.current_period }
+    let(:user_a) { create(:user) }
+    let(:user_b) { create(:user) }
+    # 1期間1人1投稿なので、投稿者を分けておく
+    let!(:post_a) { create(:post, user: user_a, group: group, timeline_period: period) }
+    let!(:post_b) { create(:post, user: user_b, group: group, timeline_period: period) }
+
+    before do
+      create(:reaction, user: user_a, post: post_b, stamp: :thumbs_up)
+      create(:reaction, user: user_b, post: post_b, stamp: :thumbs_up)
+      create(:reaction, user: user_b, post: post_a, stamp: :thumbs_up)
+    end
+    # 👍の数：post_a → 1、post_b → 2
+
+    describe ".counts_for" do
+      it "投稿ごと・スタンプごとに数える" do
+        result = Reaction.counts_for([ post_a, post_b ])
+
+        expect(result).to eq(
+          [ post_a.id, "thumbs_up" ] => 1,
+          [ post_b.id, "thumbs_up" ] => 2
+        )
+      end
+
+      it "渡した投稿の分だけを数える" do
+        result = Reaction.counts_for(post_a)
+
+        expect(result).to eq([ post_a.id, "thumbs_up" ] => 1)
+      end
+    end
+
+    describe ".pressed_by" do
+      it "そのユーザーが押したリアクションだけを返す" do
+        result = Reaction.pressed_by(user_a, [ post_a, post_b ])
+
+        # user_a は post_b にだけ押している
+        expect(result.keys).to eq [ [ post_b.id, "thumbs_up" ] ]
+      end
+    end
+  end
 end

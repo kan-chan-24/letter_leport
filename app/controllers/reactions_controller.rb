@@ -24,8 +24,8 @@ class ReactionsController < AuthenticatedController
 
   def render_reactions
     # TL画面と同じ形のデータを、この投稿1件分だけ用意する
-    reaction_counts = @post.reactions.group(:post_id, :stamp).count
-    my_reactions = current_user.reactions.where(post: @post).index_by { |r| [ r.post_id, r.stamp ] }
+    reaction_counts = Reaction.counts_for(@post)
+    my_reactions = Reaction.pressed_by(current_user, @post)
 
     render turbo_stream: turbo_stream.replace(
       helpers.dom_id(@post, :reactions),

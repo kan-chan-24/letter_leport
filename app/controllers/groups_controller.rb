@@ -39,8 +39,8 @@ class GroupsController < AuthenticatedController
     @can_post = @current_period&.postable_by?(current_user)
 
     # 👍の数（投稿×スタンプごと）と、自分が押したものをまとめて取得（N+1対策）
-    @reaction_counts = Reaction.where(post: @posts).group(:post_id, :stamp).count
-    @my_reactions = current_user.reactions.where(post: @posts).index_by { |r| [ r.post_id, r.stamp ] }
+    @reaction_counts = Reaction.counts_for(@posts)
+    @my_reactions = Reaction.pressed_by(current_user, @posts)
   end
 
   def edit

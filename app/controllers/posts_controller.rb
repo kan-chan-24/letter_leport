@@ -6,7 +6,7 @@ class PostsController < AuthenticatedController
   before_action :set_post, only: %i[edit update destroy]
   before_action :set_current_period
   before_action :reject_if_already_posted, only: %i[new create]
-  before_action :require_current_period, only: %i[edit update]
+  before_action :require_current_period, only: %i[edit update destroy]
 
   def new
     @post = Post.new
@@ -70,7 +70,7 @@ class PostsController < AuthenticatedController
     return if @post.timeline_period_id == @current_period&.id
 
     # 同じじゃないなら、現在以外の期間の投稿を参照しようとしている→弾く
-    redirect_to group_path(@group), alert: "過去の近況は編集できません"
+    redirect_to group_path(@group), alert: "過去の近況は編集・削除できません"
   end
 
   def post_params

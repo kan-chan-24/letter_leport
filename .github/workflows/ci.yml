@@ -103,6 +103,8 @@ jobs:
         env:
           RAILS_ENV: test
           DATABASE_URL: postgres://postgres:postgres@localhost:5432
+          # setup-chrome で入れた Chrome 157 の場所を、テスト（spec/support/capybara.rb）に渡す
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: |
           bin/rails tailwindcss:build
           bin/rails db:test:prepare

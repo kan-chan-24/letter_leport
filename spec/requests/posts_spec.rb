@@ -228,6 +228,17 @@ RSpec.describe "Posts", type: :request do
           post group_posts_path(group), params: valid_params
         }.to change(Post, :count).by(1)
       end
+
+      it "過去の期間の投稿は削除されず、TLへリダイレクトされる" do
+        past_period = create(:timeline_period, group: group, started_at: period.started_at - 7.days, ended_at: period.started_at)
+        past_post = create(:post, user: user, group: group, timeline_period: past_period)
+
+        expect {
+          delete group_post_path(group, past_post)
+        }.not_to change(Post, :count)
+
+        expect(response).to redirect_to group_path(group)
+      end
     end
   end
 

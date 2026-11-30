@@ -48,7 +48,7 @@ class GroupsController < AuthenticatedController
   end
 
   def update
-    if @group.update(group_settings_params)
+    if @group.update(group_params)
       redirect_to edit_group_path(@group), notice: "設定を保存しました"
     else
       flash.now[:alert] = "設定を保存できませんでした"
@@ -58,13 +58,8 @@ class GroupsController < AuthenticatedController
 
   private
 
-  # グループを作成する時用
+  # グループを作成・編集する時のストロングパラメータ
   def group_params
-    params.require(:group).permit(:name, :frequency)
-  end
-
-  # グループ設定を編集する時用
-  def group_settings_params
     params.require(:group).permit(:name, :frequency)
   end
 

@@ -1,4 +1,7 @@
 class ReactionsController < AuthenticatedController
+  # グループ用concern
+  include GroupAccessible
+
   before_action :set_group
   before_action :set_post
 
@@ -14,12 +17,6 @@ class ReactionsController < AuthenticatedController
 
   private
 
-  def set_group
-    # PostsControllerと同じ。メンバーでないグループは見つからない＝👍できない
-    @group = current_user.groups.find_by(id: params[:group_id])
-    redirect_to mypage_path, alert: "このグループにはアクセスできません" unless @group
-  end
-
   def set_post
     # 「このグループの投稿」の中から探す（他グループの投稿IDを指定されても見つからない）
     @post = @group.posts.find(params[:post_id])
@@ -27,8 +24,8 @@ class ReactionsController < AuthenticatedController
 
   def render_reactions
     # TL画面と同じ形のデータを、この投稿1件分だけ用意する
-    reaction_counts = @post.reactions.group(:post_id, :stamp).count
-    my_reactions = current_user.reactions.where(post: @post).index_by { |r| [ r.post_id, r.stamp ] }
+    reaction_counts = Reaction.counts_for(@post)
+    my_reactions = Reaction.pressed_by(current_user, @post)
 
     render turbo_stream: turbo_stream.replace(
       helpers.dom_id(@post, :reactions),

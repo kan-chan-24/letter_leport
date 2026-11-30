@@ -96,6 +96,24 @@ RSpec.describe "GroupMembers", type: :request do
     let!(:host_member) { create(:group_member, group: group, user: host_user, role: :host) }
     let!(:target_member) { create(:group_member, group: group, user: member_user, role: :member) }
 
+    context "グループに参加していないユーザーの場合" do
+      let(:outsider) { create(:user) }  # どのグループにも入っていない人
+
+      before { sign_in outsider }
+
+      it "メンバーは削除されない" do
+        expect {
+          delete group_group_member_path(group, target_member)
+        }.not_to change(GroupMember, :count)
+      end
+
+      it "個人ページへリダイレクトされる" do
+        delete group_group_member_path(group, target_member)
+
+        expect(response).to redirect_to(mypage_path)
+      end
+    end
+
     context "ホストがメンバーを外す場合" do
       before { sign_in host_user }
 

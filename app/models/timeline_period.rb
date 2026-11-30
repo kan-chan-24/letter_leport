@@ -15,6 +15,11 @@ class TimelinePeriod < ApplicationRecord
     ended_at > Time.current
   end
 
+  # このユーザーが今の期間に投稿できるか（期間が有効で、まだ投稿していない）
+  def postable_by?(user)
+    active? && !posted_by?(user)
+  end
+
   # TLの見出し用ラベル算出メソッド（例: "11月4週目" / "11月" / "11月〜1月"）
   def heading_label
     # 計算の基準になる、期間の開始日を記録

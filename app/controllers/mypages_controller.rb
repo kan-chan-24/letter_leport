@@ -7,6 +7,6 @@ class MypagesController < AuthenticatedController
 
   def set_posts
     # ログインユーザーの投稿をまとめて取得する
-    @posts = current_user.posts.includes(:user, :group).order(created_at: :desc)
+    @posts = current_user.posts.includes(:user, :group).display_order
   end
 end

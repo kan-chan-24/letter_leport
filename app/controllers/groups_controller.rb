@@ -36,7 +36,7 @@ class GroupsController < AuthenticatedController
     @posts = @current_period ? @current_period.posts.includes(:user).display_order : Post.none
 
     # 今の期間が有効で、まだ投稿していなければ投稿できる
-    @can_post = @current_period&.active? && !@current_period.posted_by?(current_user)
+    @can_post = @current_period&.postable_by?(current_user)
 
     # 👍の数（投稿×スタンプごと）と、自分が押したものをまとめて取得（N+1対策）
     @reaction_counts = Reaction.where(post: @posts).group(:post_id, :stamp).count

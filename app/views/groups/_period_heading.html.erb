@@ -1,0 +1,18 @@
+<%# ===== 期間の見出し＋参加メンバー ===== %>
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <%# 期間の切り替え（◀ ▶）は「期間ごとのTL表示」のissueで追加 %>
+  <h2 class="text-lg font-bold">みんなの<%= period.heading_label %>の近況</h2>
+
+  <div class="flex items-center gap-2">
+    <span class="text-sm text-base-content/70">参加メンバー</span>
+    <ul class="flex -space-x-2">
+      <% group.group_members.includes(:user).each do |member| %>
+        <%# 仮アイコン（頭文字だけ）。写真対応時はヘルパーに置き換える %>
+        <li title="<%= member.user.name %><%= '（ホスト）' if member.host? %>"
+            class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary ring-2 ring-base-100">
+          <%= member.user.name.first %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

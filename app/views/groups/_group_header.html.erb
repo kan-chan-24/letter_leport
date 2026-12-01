@@ -1,0 +1,7 @@
+<%# グループのヘッダー：グループ名 設定ボタン %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-base-300 pb-4">
+  <h1 class="text-2xl font-bold"><%= group.name %></h1>
+  <% if group.host?(current_user) %>
+    <%= link_to "グループ設定", edit_group_path(group), class: "btn btn-outline btn-secondary btn-sm" %>
+  <% end %>
+</div>

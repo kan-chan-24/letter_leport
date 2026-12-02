@@ -1,7 +1,26 @@
+<%# 前後の期間を取る（なければnil） %>
+<% prev_period = period.previous_period %>
+<% next_period = period.next_period %>
+
 <%# ===== 期間の見出し＋参加メンバー ===== %>
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-  <%# 期間の切り替え（◀ ▶）は「期間ごとのTL表示」のissueで追加 %>
-  <h2 class="text-lg font-bold">みんなの<%= period.heading_label %>の近況</h2>
+  <div class="flex items-center gap-1">
+    <% if prev_period %>
+      <%= link_to "◀", period_timeline_path(group, prev_period),
+            class: "btn btn-ghost btn-sm btn-circle", aria: { label: "前の期間" } %>
+    <% else %>
+      <span class="btn btn-ghost btn-sm btn-circle invisible">◀</span>
+    <% end %>
+
+    <h2 class="text-lg font-bold">みんなの<%= period.heading_label %>の近況</h2>
+
+    <% if next_period %>
+      <%= link_to "▶", period_timeline_path(group, next_period),
+            class: "btn btn-ghost btn-sm btn-circle", aria: { label: "次の期間" } %>
+    <% else %>
+      <span class="btn btn-ghost btn-sm btn-circle invisible">▶</span>
+    <% end %>
+  </div>
 
   <div class="flex items-center gap-2">
     <span class="text-sm text-base-content/70">参加メンバー</span>

@@ -10,6 +10,7 @@ Rails.application.routes.draw do
     resources :posts, only: [ :new, :create, :edit, :update, :destroy ] do
       resources :reactions, only: [ :create, :destroy ]
     end
+    resource :demo_notification, only: [ :create ]
   end
 
   # 招待ページ

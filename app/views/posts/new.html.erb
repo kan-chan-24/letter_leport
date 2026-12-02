@@ -1,5 +1,5 @@
 <div class="max-w-3xl mx-auto px-4 py-8">
-  <h1 class="text-3xl font-bold">近況を書く</h1>
+  <h1 class="text-2xl font-bold"><span class="text-4xl"><%= @group.name %></span> へ近況を書く</h1>
   <p class="text-base-content/60 mt-2">今の調子を、タップでえらんで知らせましょう。</p>
 
   <%= render "form", group: @group, post: @post %>

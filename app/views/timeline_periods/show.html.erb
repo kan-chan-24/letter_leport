@@ -4,7 +4,7 @@
 
   <div class="grid gap-6 lg:grid-cols-[1fr_15rem]">
     <section class="order-2 lg:order-1">
-      <%= render "groups/period_posts", group: @group, posts: @posts,
+      <%= render "groups/period_posts", group: @group, period: @period, posts: @posts,
             current_period: @current_period,
             reaction_counts: @reaction_counts, my_reactions: @my_reactions %>
     </section>

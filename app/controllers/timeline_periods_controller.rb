@@ -6,7 +6,9 @@ class TimelinePeriodsController < AuthenticatedController
   before_action :set_group
 
   def show
+    # 現在の最新TL期間
     @current_period = @group.current_period
+    # 現在ブラウザで見ているTL期間
     @period = @group.timeline_periods.find(params[:id])
 
     # 今の期間のIDが指定されたら、いつものTL画面へ

@@ -1,0 +1,37 @@
+<%# 前後の期間を取る（なければnil） %>
+<% prev_period = period.previous_period %>
+<% next_period = period.next_period %>
+
+<%# ===== 期間の見出し＋参加メンバー ===== %>
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-1">
+    <% if prev_period %>
+      <%= link_to "◀", period_timeline_path(group, prev_period),
+            class: "btn btn-ghost btn-sm btn-circle", aria: { label: "前の期間" } %>
+    <% else %>
+      <span class="btn btn-ghost btn-sm btn-circle invisible">◀</span>
+    <% end %>
+
+    <h2 class="text-lg font-bold">みんなの<%= period.heading_label %>の近況</h2>
+
+    <% if next_period %>
+      <%= link_to "▶", period_timeline_path(group, next_period),
+            class: "btn btn-ghost btn-sm btn-circle", aria: { label: "次の期間" } %>
+    <% else %>
+      <span class="btn btn-ghost btn-sm btn-circle invisible">▶</span>
+    <% end %>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <span class="text-sm text-base-content/70">参加メンバー</span>
+    <ul class="flex -space-x-2">
+      <% group.group_members.includes(:user).each do |member| %>
+        <%# 仮アイコン（頭文字だけ）。写真対応時はヘルパーに置き換える %>
+        <li title="<%= member.user.name %><%= '（ホスト）' if member.host? %>"
+            class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary ring-2 ring-base-100">
+          <%= member.user.name.first %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

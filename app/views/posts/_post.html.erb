@@ -1,3 +1,6 @@
+<%# 今の期間の投稿か（過去の期間の投稿は見るだけ） %>
+<% in_current_period = local_assigns[:current_period] && post.timeline_period_id == current_period.id %>
+
 <%# 投稿カード（TL画面・個人ページで共通） %>
 <li class="card border border-base-300 bg-base-100">
   <div class="card-body gap-3 p-5">
@@ -16,7 +19,7 @@
           <% end %>
         </p>
       </div>
-      <% if local_assigns[:current_period] && post.user_id == current_user.id && post.timeline_period_id == current_period.id %>
+      <% if in_current_period && post.user_id == current_user.id %>
         <div class="dropdown dropdown-end ml-auto">
           <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-circle">…</div>
           <ul tabindex="0" class="dropdown-content menu bg-base-100 border border-primary/20 rounded-box z-10 w-36 p-2 shadow-lg">

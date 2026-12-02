@@ -1,0 +1,16 @@
+<div class="mx-auto max-w-5xl px-4 py-8">
+  <%= render "groups/group_header", group: @group %>
+  <%= render "groups/period_heading", group: @group, period: @period %>
+
+  <div class="grid gap-6 lg:grid-cols-[1fr_15rem]">
+    <section class="order-2 lg:order-1">
+      <%= render "groups/period_posts", group: @group, period: @period, posts: @posts,
+            current_period: @current_period,
+            reaction_counts: @reaction_counts, my_reactions: @my_reactions %>
+    </section>
+
+    <aside class="order-1 space-y-4 lg:order-2">
+      <%= link_to "今の近況に戻る", group_path(@group), class: "btn btn-outline btn-primary btn-block" %>
+    </aside>
+  </div>
+</div>

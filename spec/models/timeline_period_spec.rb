@@ -145,4 +145,32 @@ RSpec.describe TimelinePeriod, type: :model do
       end
     end
   end
+
+  describe "#previous_period / #next_period" do
+    let(:group) { create(:group) }
+    let!(:first)  { create(:timeline_period, group: group, started_at: 3.months.ago, ended_at: 2.months.ago) }
+    let!(:second) { create(:timeline_period, group: group, started_at: 2.months.ago, ended_at: 1.month.ago) }
+    let!(:third) { group.current_period }
+
+    it "1つ前の期間を返す" do
+      expect(second.previous_period).to eq first
+    end
+
+    it "1つ後の期間を返す" do
+      expect(second.next_period).to eq third
+    end
+
+    it "最初の期間ではprevious_periodがnil" do
+      expect(first.previous_period).to be_nil
+    end
+
+    it "最後の期間ではnext_periodがnil" do
+      expect(third.next_period).to be_nil
+    end
+
+    it "他のグループの期間は含まない" do
+      create(:timeline_period, started_at: 10.weeks.ago, ended_at: 9.weeks.ago)
+      expect(second.previous_period).to eq first
+    end
+  end
 end

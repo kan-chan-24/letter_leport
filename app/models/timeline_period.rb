@@ -38,4 +38,14 @@ class TimelinePeriod < ApplicationRecord
       "#{start_on.month}月〜#{last_month}月"
     end
   end
+
+  # 自分の直前の期間を取る（見つからないとnilを返す）
+  def previous_period
+    group.timeline_periods.where("started_at < ?", started_at).order(started_at: :desc).first
+  end
+
+  # 自分の直後の期間を取る（見つからないとnilを返す）
+  def next_period
+    group.timeline_periods.where("started_at > ?", started_at).order(started_at: :asc).first
+  end
 end

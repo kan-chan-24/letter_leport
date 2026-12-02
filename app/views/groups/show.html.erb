@@ -1,46 +1,18 @@
 <div class="mx-auto max-w-5xl px-4 py-8">
 
   <%# グループのヘッダー：グループ名 設定ボタン %>
-  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-base-300 pb-4">
-    <h1 class="text-2xl font-bold"><%= @group.name %></h1>
-    <% if @group.host?(current_user) %>
-      <%= link_to "グループ設定", edit_group_path(@group), class: "btn btn-outline btn-secondary btn-sm" %>
-    <% end %>
-  </div>
+  <%= render "groups/group_header", group: @group %>
 
   <%# ===== 期間の見出し＋参加メンバー ===== %>
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <%# 期間の切り替え（◀ ▶）は「期間ごとのTL表示」のissueで追加 %>
-    <h2 class="text-lg font-bold">みんなの<%= @current_period.heading_label %>の近況</h2>
-
-    <div class="flex items-center gap-2">
-      <span class="text-sm text-base-content/70">参加メンバー</span>
-      <ul class="flex -space-x-2">
-        <% @group.group_members.includes(:user).each do |member| %>
-          <%# 仮アイコン（頭文字だけ）。写真対応時はヘルパーに置き換える %>
-          <li title="<%= member.user.name %><%= '（ホスト）' if member.host? %>"
-              class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary ring-2 ring-base-100">
-            <%= member.user.name.first %>
-          </li>
-        <% end %>
-      </ul>
-    </div>
-  </div>
+  <%= render "groups/period_heading", group: @group, period: @current_period %>
 
   <%# ===== 本体：左にTL、右にサイド情報（スマホでは右側の内容が上に来る） ===== %>
   <div class="grid gap-6 lg:grid-cols-[1fr_15rem]">
     <%# ----- TL ----- %>
     <section class="order-2 lg:order-1">
-      <% if @posts.any? %>
-        <ul class="space-y-4">
-          <%= render @posts, group: @group, current_period: @current_period, reaction_counts: @reaction_counts, my_reactions: @my_reactions %>
-        </ul>
-      <% else %>
-        <div class="flex flex-col items-center justify-center rounded-box border-2 border-dashed border-base-300 px-6 py-16 text-center">
-          <p class="font-semibold">まだ近況は届いていません</p>
-          <p class="mt-1 text-sm text-base-content/60">最初の近況を書いてみましょう</p>
-        </div>
-      <% end %>
+      <%= render "groups/period_posts", group: @group, period: @current_period, posts: @posts,
+            current_period: @current_period,
+            reaction_counts: @reaction_counts, my_reactions: @my_reactions %>
     </section>
 
     <%# ----- サイド情報 ----- %>

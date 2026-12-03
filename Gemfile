@@ -42,7 +42,7 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
+gem "image_processing", "~> 2.2"
 
 # N+1測定ツール
 gem "bullet"
@@ -84,4 +84,11 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+end
+
+group :test do
+  # system spec で画面操作を指示するためのgem
+  gem "capybara"
+  # 本物のブラウザ（Chrome）を動かすためのgem
+  gem "selenium-webdriver"
 end

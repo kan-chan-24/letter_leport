@@ -1,4 +1,7 @@
 class GroupsController < AuthenticatedController
+  # グループ用concern
+  include GroupAccessible
+
   # ログインユーザーのみのアクセス許可は、authenticated_controllerで済み
   before_action :set_group, only: [ :show, :edit, :update ]
   # グループ設定へのアクセス制限（ホストのみ）
@@ -16,6 +19,7 @@ class GroupsController < AuthenticatedController
     # 作成者を host として仕込む（save 時にまとめて保存される）
     @group.group_members.build(user_id: current_user.id, role: :host)
 
+    # save すると、Group の after_create で最初の期間（TimelinePeriod）も作成される
     if @group.save
       redirect_to group_path(@group), notice: "グループを作成しました"
     else
@@ -26,13 +30,25 @@ class GroupsController < AuthenticatedController
 
   def show
     # before_actionで@groupはセット済みなので、すでに@groupが使用可能な状態
+    # 現在の期間を取得
+    @current_period = @group.current_period
+
+    # 投稿一覧の取得(現在の期間がnilだった場合は、空の一覧をPost.noneで仮入れしている)
+    @posts = @current_period ? @current_period.posts.includes(:user).display_order : Post.none
+
+    # 今の期間が有効で、まだ投稿していなければ投稿できる
+    @can_post = @current_period&.postable_by?(current_user)
+
+    # 👍の数（投稿×スタンプごと）と、自分が押したものをまとめて取得（N+1対策）
+    @reaction_counts = Reaction.counts_for(@posts)
+    @my_reactions = Reaction.pressed_by(current_user, @posts)
   end
 
   def edit
   end
 
   def update
-    if @group.update(group_settings_params)
+    if @group.update(group_params)
       redirect_to edit_group_path(@group), notice: "設定を保存しました"
     else
       flash.now[:alert] = "設定を保存できませんでした"
@@ -42,28 +58,17 @@ class GroupsController < AuthenticatedController
 
   private
 
-  # グループを作成する時用
+  # グループを作成・編集する時のストロングパラメータ
   def group_params
     params.require(:group).permit(:name, :frequency)
-  end
-
-  # グループ設定を編集する時用
-  def group_settings_params
-    params.require(:group).permit(:name, :frequency)
-  end
-
-  def set_group
-    @group = current_user.groups.find_by(id: params[:id])
-    redirect_to mypage_path, alert: "このグループにはアクセスできません" unless @group
   end
 
   def set_group_members
     @group_members = @group.group_members.includes(:user)
   end
 
-  def require_host
-    return if @group.host?(current_user)
-
-    redirect_to group_path(@group), alert: "グループ設定はホストのみ操作できます"
+  def group_id_param
+    # このコントローラーのURLは /groups/:id なので、:id がグループのidになるようconcernをオーバーライド
+    params[:id]
   end
 end

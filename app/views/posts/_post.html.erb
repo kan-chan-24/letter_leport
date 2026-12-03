@@ -1,0 +1,70 @@
+<%# 今の期間の投稿か（過去の期間の投稿は見るだけ） %>
+<% in_current_period = local_assigns[:current_period] && post.timeline_period_id == current_period.id %>
+
+<%# 投稿カード（TL画面・個人ページで共通） %>
+<li class="card border border-base-300 bg-base-100">
+  <div class="card-body gap-3 p-5">
+
+    <%# 投稿者と投稿日時 %>
+    <div class="flex items-center gap-3">
+      <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-sm font-bold text-primary">
+        <%= post.user.name.first %>
+      </span>
+      <div class="min-w-0">
+        <p class="font-bold leading-tight"><%= post.user.name %></p>
+        <p class="flex items-center gap-2 text-xs text-base-content/50">
+          <span class="shrink-0"><%= post.created_at.strftime("%-m月%-d日 %H:%M") %></span>
+          <% if local_assigns[:show_group] %>
+            <span class="truncate min-w-0"><%= post.group.name %></span>
+          <% end %>
+        </p>
+      </div>
+      <% if in_current_period && post.user_id == current_user.id %>
+        <div class="dropdown dropdown-end ml-auto">
+          <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-circle">…</div>
+          <ul tabindex="0" class="dropdown-content menu bg-base-100 border border-primary/20 rounded-box z-10 w-36 p-2 shadow-lg">
+            <li><%= link_to "投稿の編集", edit_group_post_path(group, post) %></li>
+            <li><%= button_to "投稿の削除", group_post_path(group, post), method: :delete, form: { data: { turbo_confirm: "この近況を削除します。よろしいですか？" } }, class: "text-error" %></li>
+          </ul>
+        </div>
+      <% end %>
+    </div>
+
+    <%# 3項目の調子 %>
+    <div class="grid gap-2 rounded-box bg-primary/5 p-3 sm:grid-cols-3">
+      <% Post::CONDITION_ITEMS.each do |item| %>
+        <% value = post[item[:attr]] %>
+        <div class="rounded-xl bg-base-100 px-4 py-3">
+
+          <%# 上段：項目名と5つの丸 %>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-base-content/60"><%= item[:title] %></span>
+            <span class="flex gap-1">
+              <%# 調子を視覚的に◯で表示（1~5まで繰り返し、選択された数字までは⚫、以降は⚪で表示。3なら⚫⚫⚫⚪⚪になる） %>
+              <% 1.upto(5) do |i| %>
+                <span class="h-2 w-2 rounded-full <%= i <= value ? 'bg-primary' : 'bg-base-300' %>"></span>
+              <% end %>
+            </span>
+          </div>
+
+          <%# 下段：数値とラベル %>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span class="text-lg font-bold"><%= value %>/5</span>
+            <span class="truncate text-xs text-base-content/70"><%= post.condition_label(item[:attr]) %></span>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <%# 最近のできごと（任意） %>
+    <% if post.content.present? %>
+      <div class="text-sm leading-relaxed"><%= simple_format(post.content) %></div>
+    <% end %>
+
+    <%# リアクション（TL画面のみ。個人ページではreaction_countsを渡さないので表示しない） %>
+    <% if local_assigns[:reaction_counts] %>
+      <%= render "reactions/reactions", group: group, post: post,
+          reaction_counts: reaction_counts, my_reactions: my_reactions %>
+    <% end %>
+  </div>
+</li>

@@ -55,4 +55,20 @@
       <% end %>
     </ul>
   </section>
+  <% if demo_notify_enabled? %>
+    <section class="mt-10 mb-6 rounded-box border border-dashed border-base-300 p-4">
+      <h3 class="label">定期通知のお試し（デモ用）</h3>
+      <p class="text-sm text-base-content/70 mt-1 mb-4">
+        次の通知日時を待たずに、メンバー全員へ通知メールを送ります。<br>
+        今の期間は締め切られ、新しい期間が始まります。
+      </p>
+
+      <div class="flex justify-end">
+        <%= button_to "通知を今すぐ送る",
+              group_demo_notification_path(@group),
+              class: "btn btn-outline btn-secondary btn-sm",
+              form: { data: { turbo_confirm: "今の期間を締め切り、メンバー全員に通知メールを送ります。よろしいですか？" } } %>
+      </div>
+    </section>
+  <% end %>
 </div>

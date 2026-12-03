@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_24_143615) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_20_125237) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -20,7 +20,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_143615) do
     t.integer "role", default: 1, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    # 複合indexのユニーク制約で二重登録を防ぐ
     t.index ["group_id", "user_id"], name: "index_group_members_on_group_id_and_user_id", unique: true
     t.index ["group_id"], name: "index_group_members_on_group_id"
     t.index ["user_id"], name: "index_group_members_on_user_id"
@@ -38,6 +37,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_143615) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["invite_token"], name: "index_groups_on_invite_token", unique: true
+  end
+
+  create_table "posts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "group_id", null: false
+    t.bigint "timeline_period_id", null: false
+    t.integer "physical_condition", null: false
+    t.integer "daily_condition", null: false
+    t.integer "fun_condition", null: false
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id"], name: "index_posts_on_group_id"
+    t.index ["timeline_period_id"], name: "index_posts_on_timeline_period_id"
+    t.index ["user_id", "timeline_period_id"], name: "index_posts_on_user_id_and_timeline_period_id", unique: true
+    t.index ["user_id"], name: "index_posts_on_user_id"
+  end
+
+  create_table "reactions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "post_id", null: false
+    t.integer "stamp", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id"], name: "index_reactions_on_post_id"
+    t.index ["user_id", "post_id", "stamp"], name: "index_reactions_on_user_id_and_post_id_and_stamp", unique: true
+    t.index ["user_id"], name: "index_reactions_on_user_id"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -210,6 +236,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_143615) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "timeline_periods", force: :cascade do |t|
+    t.bigint "group_id", null: false
+    t.datetime "started_at", null: false
+    t.datetime "ended_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["group_id", "started_at"], name: "index_timeline_periods_on_group_id_and_started_at"
+    t.index ["group_id"], name: "index_timeline_periods_on_group_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", default: "", null: false
@@ -225,6 +261,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_143615) do
 
   add_foreign_key "group_members", "groups"
   add_foreign_key "group_members", "users"
+  add_foreign_key "posts", "groups"
+  add_foreign_key "posts", "timeline_periods"
+  add_foreign_key "posts", "users"
+  add_foreign_key "reactions", "posts"
+  add_foreign_key "reactions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -233,4 +274,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_24_143615) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "timeline_periods", "groups"
 end

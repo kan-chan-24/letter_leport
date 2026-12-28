@@ -58,7 +58,7 @@
 
     <%# 最近のできごと（任意） %>
     <% if post.content.present? %>
-      <div class="text-sm leading-relaxed whitespace-pre-line"><%= post.content %></div>
+      <div class="text-sm leading-relaxed"><%= simple_format(post.content) %></div>
     <% end %>
 
     <%# リアクション（TL画面のみ。個人ページではreaction_countsを渡さないので表示しない） %>

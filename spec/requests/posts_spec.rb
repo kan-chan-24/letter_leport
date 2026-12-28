@@ -268,4 +268,27 @@ RSpec.describe "Posts", type: :request do
       expect(response).to redirect_to mypage_path
     end
   end
+
+  describe "投稿カードの本文表示" do
+    before { sign_in user }
+
+    it "改行と空行がそのまま表示される" do
+      content = "1行目\n2行目\n\n4行目"
+      create(:post, user: user, group: group, timeline_period: period, content: content)
+
+      get group_path(group)
+
+      body_element = response.parsed_body.at_css(".whitespace-pre-line")
+      expect(body_element&.text).to eq content
+    end
+
+    it "HTMLタグはただの文字として表示される" do
+      create(:post, user: user, group: group, timeline_period: period, content: "<b>太字</b>")
+
+      get group_path(group)
+
+      expect(response.body).to include "&lt;b&gt;太字&lt;/b&gt;"
+      expect(response.body).not_to include "<b>太字</b>"
+    end
+  end
 end

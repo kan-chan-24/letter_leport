@@ -8,6 +8,7 @@ ja:
         email: メールアドレス
         password: パスワード
         password_confirmation: パスワード（確認用）
+        reset_password_token: 再設定用のリンク
       group:
         name: グループ名
         frequency: 通知の頻度
@@ -16,3 +17,10 @@ ja:
         daily_condition: "日々のこと"
         fun_condition: "たのしみ"
         content: "最近のできごと"
+    errors:
+      models:
+       user:
+        attributes:
+          reset_password_token:
+            invalid: "は無効です。\nもう一度、再設定メールを申請してください"
+            expired: "は期限切れです。\nもう一度、再設定メールを申請してください"

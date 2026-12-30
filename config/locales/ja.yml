@@ -24,3 +24,7 @@ ja:
           reset_password_token:
             invalid: "は無効です。\nもう一度、再設定メールを申請してください"
             expired: "は期限切れです。\nもう一度、再設定メールを申請してください"
+  devise:
+    mailer:
+      reset_password_instructions:
+        subject: "【ふしメモ】パスワード再設定のご案内"
